@@ -1,13 +1,13 @@
 const nameCheck = /^[-_a-zA-Z0-9]{4,22}$/;
 const tokenCheck = /^[-_/+a-zA-Z0-9]{24,}$/;
 
-// Generate and double-submit a CSRF token in a form field and a cookie, as defined by Symfony's SameOriginCsrfTokenManager
+// Générer et soumettre en double un jeton CSRF dans un champ de formulaire et un cookie, tel que défini par SameOriginCsrfTokenManager de Symfony
 document.addEventListener('submit', function (event) {
     generateCsrfToken(event.target);
 }, true);
 
-// When @hotwired/turbo handles form submissions, send the CSRF token in a header in addition to a cookie
-// The `framework.csrf_protection.check_header` config option needs to be enabled for the header to be checked
+// Quand @hotwired/turbo gère les soumissions de formulaires, envoyer le jeton CSRF dans un en-tête en plus du cookie
+// L'option de configuration `framework.csrf_protection.check_header` doit être activée pour que l'en-tête soit vérifié
 document.addEventListener('turbo:submit-start', function (event) {
     const h = generateCsrfHeaders(event.detail.formSubmission.formElement);
     Object.keys(h).map(function (k) {
@@ -15,7 +15,7 @@ document.addEventListener('turbo:submit-start', function (event) {
     });
 });
 
-// When @hotwired/turbo handles form submissions, remove the CSRF cookie once a form has been submitted
+// Quand @hotwired/turbo gère les soumissions de formulaires, supprimer le cookie CSRF une fois qu'un formulaire a été soumis
 document.addEventListener('turbo:submit-end', function (event) {
     removeCsrfToken(event.detail.formSubmission.formElement);
 });

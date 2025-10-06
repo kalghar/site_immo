@@ -1,8 +1,8 @@
-# see https://symfony.com/doc/current/reference/configuration/framework.html
+# voir https://symfony.com/doc/current/reference/configuration/framework.html
 framework:
     secret: '%env(APP_SECRET)%'
 
-    # Note that the session will be started ONLY if you read or write from it.
+    # Notez que la session ne sera démarrée QUE si vous la lisez ou y écrivez.
     session: true
 
     #esi: true

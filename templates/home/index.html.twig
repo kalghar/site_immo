@@ -1,0 +1,229 @@
+{# Template de la page d'accueil selon l'énoncé du TP #}
+{# 
+  L'énoncé demande :
+  - Bandeau succinct présentant le site
+  - Bloc "Dernières annonces" (6 plus récentes, avec titre, prix, ville)
+  - Lien vers la page "Toutes les annonces"
+#}
+
+{# Extension du template de base #}
+{% extends 'base.html.twig' %}
+
+{# Définition du titre de la page #}
+{% block title %}{{ home.title|default('Accueil') }} - Site Immobilier{% endblock %}
+
+{# Définition des métadonnées de la page #}
+{% block meta %}
+    <meta name="description" content="{{ home.description|default('Découvrez des biens exceptionnels à vendre ou à louer sur notre site immobilier') }}">
+    <meta name="keywords" content="immobilier, vente, location, maison, appartement, terrain, bien immobilier">
+{% endblock %}
+
+{# Définition du contenu principal de la page #}
+{% block body %}
+    {# ===== BANDEAU SUCCINCT PRÉSENTANT LE SITE ===== #}
+    <section class="hero-section py-5 bg-primary text-white">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <header class="hero-content">
+                        <h1 class="display-4 fw-bold mb-4">
+                            <i class="fas fa-home me-3"></i>
+                            {{ home.title|default('Bienvenue sur notre site immobilier') }}
+                        </h1>
+                        <p class="lead mb-4">
+                            {{ home.subtitle|default('Découvrez des biens exceptionnels à vendre ou à louer') }}
+                        </p>
+                        <p class="mb-4">
+                            {{ home.description|default('Notre plateforme vous permet de parcourir, filtrer et consulter des annonces immobilières de qualité. Propriétaires et acheteurs, trouvez votre bonheur !') }}
+                        </p>
+                    </header>
+                    
+                    {# Statistiques rapides pour donner confiance #}
+                    {% if home.stats is defined %}
+                        <section class="hero-stats mb-4">
+                            <div class="row text-center">
+                                <div class="col-md-6">
+                                    <div class="stat-item">
+                                        <h3 class="h2 fw-bold">{{ home.stats.totalProperties|default(0) }}</h3>
+                                        <p class="mb-0">Biens disponibles</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="stat-item">
+                                        <h3 class="h2 fw-bold">{{ home.stats.totalCategories|default(0) }}</h3>
+                                        <p class="mb-0">Catégories</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    {% endif %}
+                    
+                    <div class="d-flex gap-3">
+                        {% if app.user %}
+                            <a href="{{ path('app_listing_new') }}" class="btn btn-light btn-lg">
+                                <i class="fas fa-plus me-2"></i>
+                                Publier une annonce
+                            </a>
+                        {% else %}
+                            <a href="{{ path('app_register') }}" class="btn btn-light btn-lg">
+                                <i class="fas fa-user-plus me-2"></i>
+                                Créer un compte
+                            </a>
+                            <a href="{{ path('app_login') }}" class="btn btn-outline-light btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>
+                                Se connecter
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-lg-4 text-center">
+                    <div class="hero-image">
+                        <i class="fas fa-home fa-8x opacity-25"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# ===== BLOC "DERNIÈRES ANNONCES" ===== #}
+    <section class="latest-properties-section py-5">
+        <div class="container">
+            <header class="text-center mb-5">
+                <h2 class="h2 fw-bold mb-3">
+                    <i class="fas fa-star me-2 text-warning"></i>
+                    Dernières annonces
+                </h2>
+                <p class="text-muted lead">
+                    Découvrez nos dernières offres immobilières
+                </p>
+            </header>
+            
+            {# Affichage des 6 dernières annonces #}
+            {% if home.latestListings is defined and home.latestListings|length > 0 %}
+                <div class="row g-4 mb-5">
+                    {% for listing in home.latestListings %}
+                        <div class="col-lg-4 col-md-6">
+                            <article class="property-card-wrapper">
+                                <div class="card h-100 border-0 shadow-sm property-card">
+                                    {# Image principale ou placeholder #}
+                                    <header class="property-image-container">
+                                        {% if listing.mainPhoto %}
+                                            <img src="{{ asset('uploads/photos/' ~ listing.mainPhoto.name) }}" 
+                                                 class="card-img-top property-image" 
+                                                 alt="{{ listing.title }}"
+                                                 onerror="this.src='{{ asset('images/placeholder-property.jpg') }}'">
+                                        {% else %}
+                                            <div class="property-placeholder">
+                                                <i class="fas fa-home fa-3x text-muted"></i>
+                                            </div>
+                                        {% endif %}
+                                        
+                                        {# Badge du type de transaction #}
+                                        <span class="badge position-absolute top-0 end-0 m-2 
+                                                    bg-{{ listing.transactionType.color|default('primary') }}">
+{{ listing.transactionType.label|default('Vente') }}
+                                        </span>
+                                    </header>
+                                    
+                                    <div class="card-body">
+                                        <h3 class="card-title fw-bold h5">
+                                            <a href="{{ path('app_listing_show', {id: listing.id}) }}" 
+                                               class="text-decoration-none text-dark">
+                                                {{ listing.title|length > 50 ? listing.title|slice(0, 50) ~ '...' : listing.title }}
+                                            </a>
+                                        </h3>
+                                        
+                                        <p class="card-text text-muted mb-3">
+                                            <i class="fas fa-map-marker-alt me-2 text-primary"></i>
+                                            {{ listing.city }}, {{ listing.zipcode }}
+                                        </p>
+                                        
+                                        {# Caractéristiques rapides #}
+                                        <div class="row text-center mb-3">
+                                            <div class="col-4">
+                                                <small class="text-muted d-block">Surface</small>
+                                                <strong>{{ listing.surface }} m²</strong>
+                                            </div>
+                                            <div class="col-4">
+                                                <small class="text-muted d-block">Pièces</small>
+                                                <strong>{{ listing.rooms }}</strong>
+                                            </div>
+                                            <div class="col-4">
+                                                <small class="text-muted d-block">Prix</small>
+                                                <strong class="text-primary">{{ listing.formattedPrice }}</strong>
+                                            </div>
+                                        </div>
+                                        
+                                        <a href="{{ path('app_listing_show', {id: listing.id}) }}" 
+                                           class="btn btn-outline-primary w-100">
+                                            <i class="fas fa-eye me-2"></i>
+                                            Voir l'annonce
+                                        </a>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                {# LIEN VERS "TOUTES LES ANNONCES" ===== #}
+                <div class="text-center mt-4">
+                    <a href="{{ path('app_listing_index') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-list me-2"></i>
+                        Voir toutes les annonces
+                    </a>
+                </div>
+            {% else %}
+                {# Message si aucune annonce n'est disponible #}
+                <section class="empty-state text-center py-5">
+                    <i class="fas fa-home fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">Aucune annonce disponible pour le moment</h4>
+                    <p class="text-muted">Revenez bientôt pour découvrir nos nouvelles offres !</p>
+                </section>
+            {% endif %}
+        </div>
+    </section>
+
+    {# ===== SECTION APPEL À L'ACTION ===== #}
+    <section class="cta-section py-5 bg-light">
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-12">
+                    <header class="cta-content">
+                        <h3 class="h3 fw-bold mb-3">
+                            <i class="fas fa-handshake me-2 text-success"></i>
+                            Vous avez un bien à vendre ou à louer ?
+                        </h3>
+                        <p class="lead text-muted mb-4">
+                            Rejoignez notre communauté et publiez votre annonce en quelques clics
+                        </p>
+                    </header>
+                    
+                    <div class="d-flex gap-3 justify-content-center">
+                        {% if app.user %}
+                            <a href="{{ path('app_listing_new') }}" class="btn btn-success btn-lg">
+                                <i class="fas fa-plus me-2"></i>
+                                Publier une annonce
+                            </a>
+                        {% else %}
+                            <a href="{{ path('app_register') }}" class="btn btn-success btn-lg">
+                                <i class="fas fa-user-plus me-2"></i>
+                                Créer un compte gratuit
+                            </a>
+                        {% endif %}
+                        <a href="{{ path('app_contact') }}" class="btn btn-outline-success btn-lg">
+                            <i class="fas fa-envelope me-2"></i>
+                            Nous contacter
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
+
+{# ===== STYLES SPÉCIFIQUES À LA PAGE D'ACCUEIL ===== #}
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/home.css') }}">
+{% endblock %}

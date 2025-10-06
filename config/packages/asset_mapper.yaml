@@ -1,6 +1,6 @@
 framework:
     asset_mapper:
-        # The paths to make available to the asset mapper.
+        # Les chemins à rendre disponibles pour le gestionnaire d'assets.
         paths:
             - assets/
         missing_import_mode: strict

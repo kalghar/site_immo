@@ -1,0 +1,10 @@
+/* Styles pour la page d'inscription */
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.btn:disabled {
+    opacity: 0.6;
+}

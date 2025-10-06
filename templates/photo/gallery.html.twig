@@ -1,0 +1,237 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Galerie photos - {{ listing.title }}{% endblock %}
+
+{% block body %}
+<div class="container-fluid mt-4">
+    <!-- En-tête de la galerie -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="mb-2">
+                        <i class="fas fa-images text-primary"></i>
+                        Galerie photos
+                    </h1>
+                    <p class="text-muted mb-0">
+                        <i class="fas fa-home me-2"></i>
+                        {{ listing.title }} - {{ listing.city }}
+                    </p>
+                </div>
+                
+                <div class="d-flex gap-2">
+                    {% if is_granted('IS_AUTHENTICATED_FULLY') %}
+                        {% if listing.owner == app.user or is_granted('ROLE_ADMIN') %}
+                            <a href="{{ path('app_photo_add', {'listingId': listing.id}) }}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>
+                                Ajouter une photo
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                    
+                    <a href="{{ path('app_listing_show', {'id': listing.id}) }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Retour au bien
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages flash -->
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+
+    {% if photos is empty %}
+        <!-- Aucune photo disponible -->
+        <div class="row">
+            <div class="col-12 text-center py-5">
+                <div class="empty-gallery">
+                    <i class="fas fa-camera fa-5x text-muted mb-4"></i>
+                    <h3 class="text-muted mb-3">Aucune photo disponible</h3>
+                    <p class="text-muted mb-4">
+                        Ce bien immobilier n'a pas encore de photos. 
+                        {% if is_granted('IS_AUTHENTICATED_FULLY') and (listing.owner == app.user or is_granted('ROLE_ADMIN')) %}
+                            <br>Ajoutez la première photo pour commencer !
+                        {% else %}
+                            <br>Revenez bientôt pour découvrir les photos de ce bien.
+                        {% endif %}
+                    </p>
+                    
+                                            {% if is_granted('IS_AUTHENTICATED_FULLY') and (listing.owner == app.user or is_granted('ROLE_ADMIN')) %}
+                            <a href="{{ path('app_photo_add', {'listingId': listing.id}) }}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-plus me-2"></i>
+                            Ajouter la première photo
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <!-- Galerie de photos -->
+        <div class="row">
+            <!-- Navigation des photos (colonne de gauche) -->
+            <div class="col-lg-3">
+                <div class="photo-navigation">
+                    <h5 class="mb-3">
+                        <i class="fas fa-th me-2"></i>
+                        Photos ({{ photos|length }})
+                    </h5>
+                    
+                    <div class="photo-thumbnails">
+                        {% for photo in photos %}
+                            <div class="photo-thumbnail mb-2" data-photo-id="{{ photo.id }}">
+                                <div class="thumbnail-container">
+                                    <img src="{{ asset('uploads/photos/' ~ photo.name) }}" 
+                                         alt="{{ photo.legend|default('Photo ' ~ loop.index) }}"
+                                         class="img-thumbnail thumbnail-img"
+                                         onerror="this.src='{{ asset('images/placeholder-property.jpg') }}'">
+                                    
+                                    {% if photo.isMain %}
+                                        <div class="main-badge">
+                                            <i class="fas fa-star text-warning"></i>
+                                        </div>
+                                    {% endif %}
+                                    
+                                    {% if photo.legend %}
+                                        <div class="legend-tooltip">
+                                            {{ photo.legend }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Actions sur la photo (pour propriétaires et admins) -->
+                                {% if is_granted('IS_AUTHENTICATED_FULLY') and (listing.owner == app.user or is_granted('ROLE_ADMIN')) %}
+                                    <div class="photo-actions mt-1">
+                                        {% if not photo.isMain %}
+                                            <form method="post" action="{{ path('app_photo_set_main', {'id': photo.id}) }}" 
+                                                  class="d-inline" style="display: inline !important;">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('set-main' ~ photo.id) }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-warning" 
+                                                        title="Définir comme photo principale">
+                                                    <i class="fas fa-star"></i>
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                        
+                                        <form method="post" action="{{ path('app_photo_delete', {'id': photo.id}) }}" 
+                                              class="d-inline" style="display: inline !important;"
+                                              onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette photo ?')">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ photo.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                                    title="Supprimer la photo">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Affichage principal de la photo (colonne de droite) -->
+            <div class="col-lg-9">
+                <div class="main-photo-display">
+                    <div class="photo-container">
+                        {% set mainPhoto = photos|filter(p => p.isMain)|first %}
+                        {% if mainPhoto %}
+                            <img src="{{ asset('uploads/photos/' ~ mainPhoto.name) }}" 
+                                 alt="{{ mainPhoto.legend|default('Photo principale') }}"
+                                 class="img-fluid main-photo"
+                                 id="mainPhoto"
+                                 onerror="this.src='{{ asset('images/placeholder-property.jpg') }}'">
+                        {% else %}
+                            <img src="{{ asset('uploads/photos/' ~ photos[0].name) }}" 
+                                 alt="{{ photos[0].legend|default('Photo') }}"
+                                 class="img-fluid main-photo"
+                                 id="mainPhoto"
+                                 onerror="this.src='{{ asset('images/placeholder-property.jpg') }}'">
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Informations de la photo -->
+                    <div class="photo-info mt-3">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h5 id="photoTitle">
+                                    {% if mainPhoto and mainPhoto.legend %}
+                                        {{ mainPhoto.legend }}
+                                    {% else %}
+                                        Photo principale
+                                    {% endif %}
+                                </h5>
+                                <p class="text-muted mb-0" id="photoDescription">
+                                    {% if mainPhoto and mainPhoto.legend %}
+                                        {{ mainPhoto.legend }}
+                                    {% else %}
+                                        Cliquez sur une miniature pour voir les détails
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <span class="badge bg-primary">
+                                    <i class="fas fa-image me-1"></i>
+                                    {{ loop.index }}/{{ photos|length }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistiques des photos -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-3">
+                                <div class="stat-item">
+                                    <h4 class="text-primary">{{ photos|length }}</h4>
+                                    <p class="text-muted mb-0">Photos totales</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-item">
+                                    <h4 class="text-success">{{ photos|filter(p => p.isMain)|length }}</h4>
+                                    <p class="text-muted mb-0">Photo principale</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-item">
+                                    <h4 class="text-info">{{ photos|filter(p => p.legend)|length }}</h4>
+                                    <p class="text-muted mb-0">Avec légende</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-item">
+                                    <h4 class="text-warning">{{ photos|filter(p => not p.legend)|length }}</h4>
+                                    <p class="text-muted mb-0">Sans légende</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/photo-gallery.css') }}">
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('js/photo-gallery.js') }}"></script>
+{% endblock %}

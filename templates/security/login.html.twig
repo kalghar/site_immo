@@ -1,0 +1,159 @@
+{# Template de connexion des utilisateurs #}
+{# Ce template affiche le formulaire de connexion avec un design moderne #}
+{# Il utilise Bootstrap pour le style et inclut la gestion des erreurs #}
+
+{# Extension du template de base #}
+{% extends 'base.html.twig' %}
+
+{# Définition du titre de la page #}
+{% block title %}{{ pageTitle|default('Connexion') }} - {{ parent() }}{% endblock %}
+
+{# Définition des métadonnées de la page #}
+{% block meta %}
+    <meta name="description" content="{{ pageDescription|default('Connectez-vous à votre compte utilisateur') }}">
+    <meta name="keywords" content="connexion, login, authentification, compte">
+{% endblock %}
+
+{# Définition du contenu principal de la page #}
+{% block body %}
+    {# ===== SECTION PRINCIPALE DE CONNEXION ===== #}
+    <section class="login-section">
+        <div class="container my-5">
+            <div class="row justify-content-center">
+                <div class="col-md-6 col-lg-4">
+                    
+                    {# ===== CARTE PRINCIPALE DU FORMULAIRE ===== #}
+                    <article class="login-card">
+                        <div class="card shadow-lg border-0">
+                            
+                            {# ===== EN-TÊTE DE LA CARTE ===== #}
+                            <header class="card-header bg-primary text-white text-center py-4">
+                                <h1 class="h3 mb-0">
+                                    <i class="fas fa-sign-in-alt me-2"></i>
+                                    {{ pageTitle|default('Connexion') }}
+                                </h1>
+                                <p class="mb-0 mt-2 opacity-75">
+                                    {{ pageDescription|default('Connectez-vous à votre compte') }}
+                                </p>
+                            </header>
+
+                            {# ===== CORPS DE LA CARTE ===== #}
+                            <div class="card-body p-4">
+                                
+                                {# ===== MESSAGES D'ERREUR ===== #}
+                                {# Affichage des erreurs d'authentification #}
+                                {% if error %}
+                                    <section class="error-message mb-3">
+                                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                            <i class="fas fa-exclamation-triangle me-2"></i>
+                                            {% if error.messageKey == 'Invalid credentials.' %}
+                                                Email ou mot de passe incorrect
+                                            {% elseif error.messageKey == 'User account is disabled.' %}
+                                                Votre compte a été désactivé. Contactez l'administrateur.
+                                            {% elseif error.messageKey == 'User account is locked.' %}
+                                                Votre compte est verrouillé. Réessayez plus tard.
+                                            {% elseif error.messageKey == 'Too many failed login attempts.' %}
+                                                Trop de tentatives de connexion échouées. Réessayez plus tard.
+                                            {% else %}
+                                                {{ error.messageKey|trans(error.messageData, 'security') }}
+                                            {% endif %}
+                                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                                        </div>
+                                    </section>
+                                {% endif %}
+
+                                {# ===== FORMULAIRE DE CONNEXION ===== #}
+                                {# Formulaire de connexion Symfony Security #}
+                                <section class="login-form">
+                                    <form method="post" class="login-form">
+                                        
+                                        {# ===== TOKEN CSRF ===== #}
+                                        {# Protection contre les attaques CSRF #}
+                                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                                        
+                                        {# ===== CHAMP EMAIL ===== #}
+                                        <div class="mb-3">
+                                            <label for="username" class="form-label fw-bold">
+                                                <i class="fas fa-envelope me-2"></i>
+                                                Adresse email
+                                            </label>
+                                            <input type="email" 
+                                                   value="{{ app.session.get('_security.last_username', '') }}" 
+                                                   name="_username" 
+                                                   id="username" 
+                                                   class="form-control" 
+                                                   placeholder="exemple@email.com"
+                                                   autocomplete="email"
+                                                   required 
+                                                   autofocus>
+                                            <div class="form-text">
+                                                <i class="fas fa-info-circle me-1"></i>
+                                                Entrez l'adresse email de votre compte
+                                            </div>
+                                        </div>
+
+                                        {# ===== CHAMP MOT DE PASSE ===== #}
+                                        <div class="mb-4">
+                                            <label for="password" class="form-label fw-bold">
+                                                <i class="fas fa-lock me-2"></i>
+                                                Mot de passe
+                                            </label>
+                                            <input type="password" 
+                                                   name="_password" 
+                                                   id="password" 
+                                                   class="form-control" 
+                                                   placeholder="Votre mot de passe"
+                                                   autocomplete="current-password"
+                                                   required>
+                                            <div class="form-text">
+                                                <i class="fas fa-info-circle me-1"></i>
+                                                Entrez votre mot de passe
+                                            </div>
+                                        </div>
+
+                                        {# ===== BOUTON DE SOUMISSION ===== #}
+                                        <div class="d-grid gap-2">
+                                            <button class="btn btn-primary btn-lg" type="submit">
+                                                <i class="fas fa-sign-in-alt me-2"></i>
+                                                Se connecter
+                                            </button>
+                                        </div>
+
+                                    </form>
+                                </section>
+
+                            </div>
+
+                            {# ===== SECTION D'INSCRIPTION ===== #}
+                            <div class="card-footer bg-light text-center py-3 registration-section">
+                                <p class="mb-0">
+                                    Vous n'avez pas de compte ? 
+                                    <a href="{{ path('app_register') }}" class="text-decoration-none fw-bold">
+                                        Inscrivez-vous ici
+                                    </a>
+                                </p>
+                            </div>
+
+                        </div>
+                    </article>
+
+                    {# ===== INFORMATIONS COMPLÉMENTAIRES ===== #}
+                    <section class="additional-info text-center mt-4">
+                        <small class="text-muted">
+                            <i class="fas fa-shield-alt me-1"></i>
+                            Votre connexion est sécurisée et vos données sont protégées.
+                        </small>
+                    </section>
+
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
+
+{# ===== BLOCS JAVASCRIPT ===== #}
+{# Ajout de scripts pour améliorer l'expérience utilisateur #}
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('js/login.js') }}"></script>
+{% endblock %}

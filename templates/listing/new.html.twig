@@ -1,0 +1,328 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Déposer une annonce{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- En-tête de la page -->
+            <div class="text-center mb-4">
+                <h1 class="mb-2">
+                    <i class="fas fa-plus-circle"></i> 
+                    Déposer une annonce
+                </h1>
+                <p class="text-muted">
+                    Remplissez ce formulaire pour publier votre bien immobilier
+                </p>
+            </div>
+
+            <!-- Messages flash -->
+            {% for message in app.flashes('error') %}
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-triangle"></i> {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+
+            <!-- Formulaire de création -->
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-home"></i> Informations du bien immobilier
+                    </h5>
+                </div>
+                
+                <div class="card-body">
+                    <form method="post" action="{{ path('app_listing_create') }}">
+                        <!-- Informations de base -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-primary mb-3">
+                                    <i class="fas fa-info-circle"></i> Informations de base
+                                </h6>
+                            </div>
+                            
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label for="title" class="form-label">
+                                        <i class="fas fa-heading"></i> Titre de l'annonce *
+                                    </label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="title" 
+                                           name="title" 
+                                           required 
+                                           minlength="10" 
+                                           maxlength="100"
+                                           placeholder="Ex: Belle maison 4 pièces avec jardin">
+                                    <div class="form-text">
+                                        Minimum 10 caractères, maximum 100 caractères
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="category_id" class="form-label">
+                                        <i class="fas fa-tag"></i> Catégorie *
+                                    </label>
+                                    <select class="form-select" id="category_id" name="category_id" required>
+                                        <option value="">Choisir une catégorie</option>
+                                        {% for category in categories %}
+                                            <option value="{{ category.id }}">{{ category.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label for="description" class="form-label">
+                                <i class="fas fa-align-left"></i> Description détaillée *
+                            </label>
+                            <textarea class="form-control" 
+                                      id="description" 
+                                      name="description" 
+                                      rows="5" 
+                                      required 
+                                      minlength="50"
+                                      placeholder="Décrivez votre bien immobilier en détail (minimum 50 caractères)..."></textarea>
+                            <div class="form-text">
+                                Minimum 50 caractères. Décrivez les atouts, l'ambiance, les équipements...
+                            </div>
+                        </div>
+
+                        <!-- Caractéristiques techniques -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-primary mb-3">
+                                    <i class="fas fa-ruler-combined"></i> Caractéristiques techniques
+                                </h6>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="type" class="form-label">
+                                        <i class="fas fa-home"></i> Type de bien
+                                    </label>
+                                    <select class="form-select" id="type" name="type">
+                                        <option value="maison">Maison</option>
+                                        <option value="appartement">Appartement</option>
+                                        <option value="terrain">Terrain</option>
+                                        <option value="local_commercial">Local commercial</option>
+                                        <option value="bureau">Bureau</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="surface" class="form-label">
+                                        <i class="fas fa-ruler-combined"></i> Surface (m²) *
+                                    </label>
+                                    <input type="number" 
+                                           class="form-control" 
+                                           id="surface" 
+                                           name="surface" 
+                                           required 
+                                           min="1" 
+                                           max="10000"
+                                           placeholder="Ex: 120">
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="rooms" class="form-label">
+                                        <i class="fas fa-door-open"></i> Nombre de pièces *
+                                    </label>
+                                    <input type="number" 
+                                           class="form-control" 
+                                           id="rooms" 
+                                           name="rooms" 
+                                           required 
+                                           min="1" 
+                                           max="50"
+                                           placeholder="Ex: 4">
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="bedrooms" class="form-label">
+                                        <i class="fas fa-bed"></i> Nombre de chambres
+                                    </label>
+                                    <input type="number" 
+                                           class="form-control" 
+                                           id="bedrooms" 
+                                           name="bedrooms" 
+                                           min="0" 
+                                           max="20"
+                                           placeholder="Ex: 3">
+                                    <div class="form-text">0 si pas de chambres</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Localisation -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-primary mb-3">
+                                    <i class="fas fa-map-marker-alt"></i> Localisation
+                                </h6>
+                            </div>
+                            
+                            <div class="col-12">
+                                <div class="mb-3">
+                                    <label for="address" class="form-label">
+                                        <i class="fas fa-map"></i> Adresse complète
+                                    </label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="address" 
+                                           name="address" 
+                                           maxlength="255"
+                                           placeholder="Ex: 123 Rue de la Paix">
+                                    <div class="form-text">Optionnel mais recommandé</div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="zipcode" class="form-label">
+                                        <i class="fas fa-mail-bulk"></i> Code postal *
+                                    </label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="zipcode" 
+                                           name="zipcode" 
+                                           required 
+                                           pattern="[0-9]{5}"
+                                           maxlength="5"
+                                           placeholder="Ex: 75001">
+                                    <div class="form-text">5 chiffres (format français)</div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="city" class="form-label">
+                                        <i class="fas fa-city"></i> Ville *
+                                    </label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="city" 
+                                           name="city" 
+                                           required 
+                                           maxlength="100"
+                                           placeholder="Ex: Paris">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Prix et conditions -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-primary mb-3">
+                                    <i class="fas fa-euro-sign"></i> Prix et conditions
+                                </h6>
+                            </div>
+                            
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label for="price" class="form-label">
+                                        <i class="fas fa-euro-sign"></i> Prix *
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="number" 
+                                               class="form-control" 
+                                               id="price" 
+                                               name="price" 
+                                               required 
+                                               min="1" 
+                                               max="10000000"
+                                               step="0.01"
+                                               placeholder="Ex: 250000">
+                                        <span class="input-group-text">€</span>
+                                    </div>
+                                    <div class="form-text">Prix en euros (sans espaces ni virgules)</div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">
+                                        <i class="fas fa-calendar-alt"></i> Type de prix
+                                    </label>
+                                    <div class="form-check">
+                                        <input class="form-check-input" 
+                                               type="checkbox" 
+                                               id="monthly" 
+                                               name="monthly">
+                                        <label class="form-check-label" for="monthly">
+                                            Prix mensuel (location)
+                                        </label>
+                                    </div>
+                                    <div class="form-text">
+                                        Décochez pour un prix de vente
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Statut de publication -->
+                        <div class="mb-4">
+                            <label for="status" class="form-label">
+                                <i class="fas fa-eye"></i> Statut de publication
+                            </label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="brouillon">Brouillon (non visible publiquement)</option>
+                                <option value="publié">Publié (visible par tous)</option>
+                            </select>
+                            <div class="form-text">
+                                Choisissez "Brouillon" pour finaliser plus tard, "Publié" pour rendre visible
+                            </div>
+                        </div>
+
+                        <!-- Boutons d'action -->
+                        <div class="d-flex justify-content-between">
+                                            <a href="{{ path('app_listing_index') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Annuler
+                </a>
+                            
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Créer l'annonce
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Informations utiles -->
+            <div class="card mt-4">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-lightbulb"></i> Conseils pour une bonne annonce
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li><strong>Titre accrocheur :</strong> Mettez en avant les points forts de votre bien</li>
+                        <li><strong>Description détaillée :</strong> Décrivez l'ambiance, les équipements, l'environnement</li>
+                        <li><strong>Photos :</strong> La gestion des photos sera disponible prochainement</li>
+                        <li><strong>Prix réaliste :</strong> Consultez les prix du marché pour votre zone</li>
+                        <li><strong>Informations précises :</strong> Surface, nombre de pièces, état du bien</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('js/listing-new.js') }}"></script>
+{% endblock %}

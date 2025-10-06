@@ -1,0 +1,59 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Documentation
+README.md
+CHANGELOG.md
+LICENSE
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Cache
+var/cache/
+var/logs/
+var/sessions/
+
+# Dependencies
+vendor/
+node_modules/
+
+# Tests
+tests/
+phpunit.xml
+phpunit.dist.xml
+
+# Environment
+.env.local
+.env.test
+.env.prod
+
+# Docker
+docker-compose.override.yml
+docker-compose.prod.yml
+
+# Symfony
+bin/console
+public/index.php
+config/
+templates/
+assets/
+migrations/
+
+# Temporary files
+*.tmp
+*.temp

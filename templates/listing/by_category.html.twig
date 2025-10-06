@@ -1,0 +1,266 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ category.name }} - Biens immobiliers{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- En-tête de la page -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="mb-2">
+                        <i class="fas fa-tag"></i> 
+                        {{ category.name }}
+                    </h1>
+                    <p class="text-muted mb-0">
+                        Découvrez tous nos biens immobiliers de type "{{ category.name }}"
+                    </p>
+                </div>
+                
+                <div class="d-flex gap-2">
+                    <a href="{{ path('app_listing_index') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Tous les biens
+                    </a>
+                    
+                    {% if is_granted('IS_AUTHENTICATED_FULLY') %}
+                                            <a href="{{ path('app_listing_new') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Déposer une annonce
+                    </a>
+                    {% else %}
+                        <a href="{{ path('app_login') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-sign-in-alt"></i> Se connecter pour déposer une annonce
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Messages flash -->
+            {% for message in app.flashes('success') %}
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle"></i> {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+
+            {% for message in app.flashes('error') %}
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-triangle"></i> {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+
+            <!-- Informations de la catégorie -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h5 class="card-title mb-2">
+                                <i class="fas fa-info-circle text-primary"></i> 
+                                À propos de cette catégorie
+                            </h5>
+                            <p class="card-text text-muted mb-0">
+                                Cette catégorie regroupe tous les biens immobiliers de type "{{ category.name }}".
+                                {% if properties is empty %}
+                                    Aucun bien n'est actuellement disponible dans cette catégorie.
+                                {% else %}
+                                    {{ properties|length }} bien{{ properties|length > 1 ? 's' : '' }} disponible{{ properties|length > 1 ? 's' : '' }}.
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <span class="badge bg-primary fs-6 p-2">
+                                <i class="fas fa-home"></i> {{ category.name }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Liste des biens immobiliers -->
+            {% if properties is empty %}
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-info-circle fa-2x mb-3"></i>
+                    <h4>Aucun bien disponible dans cette catégorie</h4>
+                    <p class="mb-3">
+                        Il n'y a actuellement aucun bien immobilier de type "{{ category.name }}" publié sur notre site.
+                    </p>
+                    {% if is_granted('IS_AUTHENTICATED_FULLY') %}
+                        <a href="{{ path('app_listing_new') }}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Être le premier à déposer une annonce !
+                        </a>
+                    {% else %}
+                        <a href="{{ path('app_register') }}" class="btn btn-primary">
+                            <i class="fas fa-user-plus"></i> Créer un compte pour commencer
+                        </a>
+                    {% endif %}
+                </div>
+            {% else %}
+                <!-- Statistiques de la catégorie -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h5 class="card-title text-primary">
+                                    <i class="fas fa-home"></i>
+                                </h5>
+                                <h3 class="text-primary">{{ properties|length }}</h3>
+                                <p class="card-text">Biens disponibles</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h5 class="card-title text-success">
+                                    <i class="fas fa-euro-sign"></i>
+                                </h5>
+                                <h3 class="text-success">{{ properties|map(p => p.price)|min|number_format(0, ',', ' ') }}€</h3>
+                                <p class="card-text">Prix minimum</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h5 class="card-title text-info">
+                                    <i class="fas fa-euro-sign"></i>
+                                </h5>
+                                <h3 class="text-info">{{ properties|map(p => p.price)|max|number_format(0, ',', ' ') }}€</h3>
+                                <p class="card-text">Prix maximum</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h5 class="card-title text-warning">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </h5>
+                                <h3 class="text-warning">{{ properties|map(p => p.city)|unique|length }}</h3>
+                                <p class="card-text">Villes représentées</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grille des biens immobiliers -->
+                <div class="row">
+                    {% for property in properties %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100 shadow-sm property-card">
+                                <!-- Image du bien (placeholder pour l'instant) -->
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                                     style="height: 200px;">
+                                    <i class="fas fa-home fa-3x text-muted"></i>
+                                </div>
+                                
+                                <div class="card-body">
+                                    <!-- Titre et statut -->
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h5 class="card-title mb-0">{{ property.title }}</h5>
+                                        <span class="badge bg-{{ property.status == 'publié' ? 'success' : 'warning' }}">
+                                            {{ property.status|title }}
+                                        </span>
+                                    </div>
+                                    
+                                    <!-- Localisation -->
+                                    <p class="card-text text-muted mb-2">
+                                        <i class="fas fa-map-marker-alt"></i> 
+                                        {{ property.city }} ({{ property.zipcode }})
+                                    </p>
+                                    
+                                    <!-- Caractéristiques -->
+                                    <div class="row mb-3">
+                                        <div class="col-6">
+                                            <small class="text-muted">
+                                                <i class="fas fa-ruler-combined"></i> 
+                                                {{ property.surface }} m²
+                                            </small>
+                                        </div>
+                                        <div class="col-6">
+                                            <small class="text-muted">
+                                                <i class="fas fa-door-open"></i> 
+                                                {{ property.rooms }} pièces
+                                            </small>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Prix -->
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <span class="h5 text-primary mb-0">
+                                            {{ property.formattedPrice }}
+                                        </span>
+                                        <small class="text-muted">
+                                            <i class="fas fa-tag"></i> 
+                                            {{ property.type|title }}
+                                        </small>
+                                    </div>
+                                    
+                                    <!-- Actions -->
+                                    <div class="d-flex justify-content-between align-items-center">
+                                                                        <a href="{{ path('app_listing_show', {'id': property.id}) }}"
+                                   class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye"></i> Voir détails
+                                </a>
+                                        
+                                        {% if is_granted('IS_AUTHENTICATED_FULLY') %}
+                                            {% if property.owner == app.user or is_granted('ROLE_ADMIN') %}
+                                                <div class="btn-group" role="group">
+                                                                                                <a href="{{ path('app_listing_edit', {'id': property.id}) }}"
+                                               class="btn btn-outline-secondary btn-sm">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                                    <button type="button" 
+                                                            class="btn btn-outline-danger btn-sm"
+                                                            onclick="confirmDelete({{ property.id }})">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </div>
+                                            {% endif %}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <!-- Pied de carte -->
+                                <div class="card-footer">
+                                    <small class="text-muted">
+                                        <i class="fas fa-user"></i> 
+                                        {{ property.owner.fullName }}
+                                        <span class="float-end">
+                                            <i class="fas fa-calendar"></i> 
+                                            {{ property.createdAt|date('d/m/Y') }}
+                                        </span>
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Navigation entre catégories -->
+                <div class="text-center mt-4">
+                    <div class="btn-group" role="group">
+                        <a href="{{ path('app_category_index') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-tags"></i> Voir toutes les catégories
+                        </a>
+                        <a href="{{ path('app_listing_index') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-home"></i> Tous les biens
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+<!-- Script JavaScript pour la confirmation de suppression -->
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('js/listing-by-category.js') }}"></script>
+{% endblock %}

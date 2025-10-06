@@ -1,0 +1,204 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}À propos - {{ about.site.name }}{% endblock %}
+
+{% block body %}
+    {# ===== EN-TÊTE DE LA PAGE ===== #}
+    <header class="hero-section text-white text-center py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <h1 class="display-4 fw-bold mb-3">
+                        <i class="fas fa-info-circle me-3"></i>
+                        À propos de notre site
+                    </h1>
+                    <p class="lead mb-4">
+                        {{ about.site.mission }}
+                    </p>
+                    <div class="badge bg-light text-dark fs-6 px-3 py-2">
+                        {{ about.site.version }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    {# ===== SECTION MISSION ===== #}
+    <section class="mission-section py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-5">
+                            <header class="text-center mb-5">
+                                <h2 class="h2 fw-bold text-primary mb-3">
+                                    <i class="fas fa-bullseye me-2"></i>
+                                    Notre Mission
+                                </h2>
+                                <p class="lead text-muted">
+                                    {{ about.site.mission }}
+                                </p>
+                                <div class="mt-3">
+                                    <span class="badge bg-success fs-6 px-3 py-2">
+                                        <i class="fas fa-check me-2"></i>
+                                        {{ about.site.objective }}
+                                    </span>
+                                </div>
+                            </header>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# ===== SECTION RÈGLES DE PUBLICATION ===== #}
+    <section class="rules-section py-5 bg-light">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <header class="text-center mb-5">
+                        <h2 class="h2 fw-bold text-primary mb-3">
+                            <i class="fas fa-gavel me-2"></i>
+                            {{ about.rules.title }}
+                        </h2>
+                        <p class="text-muted">
+                            Pour maintenir la qualité et la fiabilité de notre plateforme
+                        </p>
+                    </header>
+                    
+                    <div class="row g-4">
+                        {% for rule in about.rules.items %}
+                            <div class="col-md-6">
+                                <div class="card h-100 border-0 shadow-sm">
+                                    <div class="card-body text-center p-4">
+                                        <div class="rule-icon mb-3">
+                                            <i class="fas fa-shield-alt fa-2x text-primary"></i>
+                                        </div>
+                                        <p class="card-text">{{ rule }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# ===== SECTION FONCTIONNALITÉS ===== #}
+    <section class="features-section py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <header class="text-center mb-5">
+                        <h2 class="h2 fw-bold text-primary mb-3">
+                            <i class="fas fa-cogs me-2"></i>
+                            {{ about.features.title }}
+                        </h2>
+                        <p class="text-muted">
+                            Découvrez tout ce que notre plateforme vous offre
+                        </p>
+                    </header>
+                    
+                    <div class="row g-4">
+                        {% for feature in about.features.items %}
+                            <div class="col-md-6 col-lg-4">
+                                <div class="feature-item text-center p-4">
+                                    <div class="feature-icon mb-3">
+                                        <i class="fas fa-check-circle fa-2x text-success"></i>
+                                    </div>
+                                    <h5 class="h6 fw-bold mb-2">{{ feature }}</h5>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# ===== SECTION TYPES DE BIENS ===== #}
+    <section class="property-types-section py-5 bg-light">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <header class="text-center mb-5">
+                        <h2 class="h2 fw-bold text-primary mb-3">
+                            <i class="fas fa-home me-2"></i>
+                            {{ about.propertyTypes.title }}
+                        </h2>
+                        <p class="text-muted">
+                            Nous acceptons tous les types de biens immobiliers
+                        </p>
+                    </header>
+                    
+                    <div class="row g-4">
+                        {% for propertyType in about.propertyTypes.items %}
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card h-100 border-0 shadow-sm">
+                                    <div class="card-body text-center p-4">
+                                        <div class="property-type-icon mb-3">
+                                            <i class="fas fa-building fa-2x text-info"></i>
+                                        </div>
+                                        <h6 class="card-title fw-bold">{{ propertyType }}</h6>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# ===== SECTION CONTACT ET SUPPORT ===== #}
+    <section class="contact-support-section py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body text-center p-5">
+                            <header class="mb-4">
+                                <h2 class="h2 fw-bold text-primary mb-3">
+                                    <i class="fas fa-headset me-2"></i>
+                                    {{ about.contact.title }}
+                                </h2>
+                                <p class="lead text-muted mb-4">
+                                    {{ about.contact.message }}
+                                </p>
+                            </header>
+                            
+                            <div class="d-flex gap-3 justify-content-center flex-wrap">
+                                <a href="{{ path('app_contact') }}" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-envelope me-2"></i>
+                                    Nous contacter
+                                </a>
+                                <a href="mailto:{{ about.contact.email }}" class="btn btn-outline-primary btn-lg">
+                                    <i class="fas fa-at me-2"></i>
+                                    {{ about.contact.email }}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# ===== SECTION RETOUR À L'ACCUEIL ===== #}
+    <section class="back-home-section py-4 bg-light">
+        <div class="container text-center">
+            <a href="{{ path('app_home') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>
+                Retour à l'accueil
+            </a>
+        </div>
+    </section>
+{% endblock %}
+
+{# ===== STYLES SPÉCIFIQUES À LA PAGE "À PROPOS" ===== #}
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/about.css') }}">
+{% endblock %}

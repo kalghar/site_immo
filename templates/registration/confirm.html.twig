@@ -1,0 +1,159 @@
+{# Template de confirmation d'inscription #}
+{# Ce template affiche la confirmation de création de compte #}
+{# Il utilise Bootstrap pour le style et inclut la navigation #}
+
+{# Extension du template de base #}
+{% extends 'base.html.twig' %}
+
+{# Définition du titre de la page #}
+{% block title %}Compte créé avec succès - {{ parent() }}{% endblock %}
+
+{# Définition des métadonnées de la page #}
+{% block meta %}
+    <meta name="description" content="Votre compte a été créé avec succès">
+    <meta name="keywords" content="confirmation, compte, succès, inscription">
+{% endblock %}
+
+{# Définition du contenu principal de la page #}
+{% block body %}
+    {# ===== SECTION PRINCIPALE DE CONFIRMATION ===== #}
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                
+                {# ===== CARTE PRINCIPALE DE CONFIRMATION ===== #}
+                <div class="card shadow-lg border-0 text-center">
+                    
+                    {# ===== EN-TÊTE DE LA CARTE ===== #}
+                    <div class="card-header bg-success text-white py-4">
+                        <div class="mb-3">
+                            <i class="fas fa-check-circle fa-3x"></i>
+                        </div>
+                        <h1 class="h3 mb-0">Compte créé avec succès !</h1>
+                        <p class="mb-0 mt-2 opacity-75">
+                            Votre inscription a été validée
+                        </p>
+                    </div>
+
+                    {# ===== CORPS DE LA CARTE ===== #}
+                    <div class="card-body p-4">
+                        
+                        {# ===== MESSAGE DE CONFIRMATION ===== #}
+                        <div class="mb-4">
+                            <h2 class="h4 text-success mb-3">
+                                <i class="fas fa-user-check me-2"></i>
+                                Bienvenue parmi nous !
+                            </h2>
+                            <p class="text-muted mb-0">
+                                Votre compte a été créé avec succès. Un email de vérification a été envoyé 
+                                à votre adresse email pour activer votre compte.
+                            </p>
+                        </div>
+
+                        {# ===== INFORMATIONS EMAIL ===== #}
+                        {% if email %}
+                        <div class="alert alert-warning" role="alert">
+                            <h5 class="alert-heading">
+                                <i class="fas fa-envelope me-2"></i>
+                                Email de vérification envoyé
+                            </h5>
+                            <p class="mb-2">
+                                Un email de vérification a été envoyé à : 
+                                <strong class="text-primary">{{ email }}</strong>
+                            </p>
+                            <hr>
+                            <p class="mb-0">
+                                <small>
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Vérifiez votre boîte de réception et votre dossier spam. 
+                                    Cliquez sur le lien dans l'email pour activer votre compte.
+                                </small>
+                            </p>
+                        </div>
+                        {% endif %}
+
+                        {# ===== INFORMATIONS IMPORTANTES ===== #}
+                        <div class="alert alert-info" role="alert">
+                            <h5 class="alert-heading">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Prochaines étapes
+                            </h5>
+                            <ul class="mb-0 text-start">
+                                <li><strong>1.</strong> Vérifiez votre boîte email (et le dossier spam)</li>
+                                <li><strong>2.</strong> Cliquez sur le lien de vérification dans l'email</li>
+                                <li><strong>3.</strong> Connectez-vous avec vos identifiants</li>
+                                <li><strong>4.</strong> Complétez votre profil et découvrez nos fonctionnalités</li>
+                            </ul>
+                        </div>
+
+                        {# ===== BOUTONS D'ACTION ===== #}
+                        <div class="d-grid gap-3">
+                            {% if email %}
+                            <button type="button" class="btn btn-warning btn-lg" onclick="resendVerificationEmail('{{ email }}')">
+                                <i class="fas fa-paper-plane me-2"></i>
+                                Renvoyer l'email de vérification
+                            </button>
+                            {% endif %}
+                            
+                            <a href="{{ path('app_login') }}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>
+                                Se connecter maintenant
+                            </a>
+                            
+                            <a href="{{ path('app_home') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-home me-2"></i>
+                                Retour à l'accueil
+                            </a>
+                        </div>
+
+                    </div>
+
+                    {# ===== PIED DE LA CARTE ===== #}
+                    <div class="card-footer bg-light py-3">
+                        <small class="text-muted">
+                            <i class="fas fa-clock me-1"></i>
+                            Redirection automatique vers la page de connexion dans 
+                            <span id="countdown" class="fw-bold">5</span> secondes
+                        </small>
+                    </div>
+
+                </div>
+
+                {# ===== INFORMATIONS COMPLÉMENTAIRES ===== #}
+                <div class="text-center mt-4">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="text-muted">
+                                <i class="fas fa-shield-alt fa-2x mb-2"></i>
+                                <h6>Sécurisé</h6>
+                                <small>Vos données sont protégées</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-muted">
+                                <i class="fas fa-rocket fa-2x mb-2"></i>
+                                <h6>Rapide</h6>
+                                <small>Accès immédiat à votre compte</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-muted">
+                                <i class="fas fa-headset fa-2x mb-2"></i>
+                                <h6>Support</h6>
+                                <small>Aide disponible 24/7</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{# ===== BLOCS JAVASCRIPT ===== #}
+{# Ajout de scripts pour la redirection automatique #}
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('js/registration-confirm.js') }}"></script>
+{% endblock %}

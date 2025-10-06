@@ -1,0 +1,92 @@
+# Configuration de sécurité pour l'environnement de production
+# Ce fichier est chargé uniquement en mode production
+
+# Désactiver l'affichage des erreurs en production
+parameters:
+    # Masquer les erreurs PHP
+    app.display_errors: false
+    
+    # Masquer les erreurs Symfony
+    app.debug: false
+
+# Configuration des logs
+monolog:
+    handlers:
+        main:
+            type: stream
+            path: "%kernel.logs_dir%/%kernel.environment%.log"
+            level: error
+            channels: ["!event"]
+        # Logs d'erreur séparés
+        error:
+            type: stream
+            path: "%kernel.logs_dir%/error.log"
+            level: error
+            channels: ["event"]
+        # Logs de sécurité
+        security:
+            type: stream
+            path: "%kernel.logs_dir%/security.log"
+            level: warning
+            channels: ["security"]
+
+# Configuration de sécurité Symfony
+security:
+    # Masquer les informations sensibles
+    hide_user_not_found: true
+    
+    # Configuration des sessions
+    session:
+        # Régénérer l'ID de session
+        regenerate_id: true
+        # Timeout de session (30 minutes)
+        cookie_lifetime: 1800
+        # Cookies sécurisés
+        cookie_secure: true
+        cookie_httponly: true
+        cookie_samesite: strict
+
+# Configuration des en-têtes de sécurité
+framework:
+    # Désactiver le mode debug
+    debug: false
+    
+    # Configuration des sessions
+    session:
+        # Cookies sécurisés
+        cookie_secure: true
+        cookie_httponly: true
+        cookie_samesite: strict
+        # Régénération d'ID
+        regenerate_id: true
+        # Timeout
+        gc_maxlifetime: 1800
+
+# Configuration des en-têtes HTTP
+nelmio_security:
+    # En-têtes de sécurité
+    headers:
+        # Protection contre le clickjacking
+        frame_options: SAMEORIGIN
+        # Protection contre le MIME sniffing
+        content_type_options: true
+        # Protection XSS
+        xss_protection: '1; mode=block'
+        # Politique de référent
+        referrer_policy: 'strict-origin-when-cross-origin'
+        # Politique de sécurité du contenu
+        content_security_policy: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'"
+    
+    # Protection contre les attaques
+    clickjacking:
+        paths:
+            '^/.*': SAMEORIGIN
+    
+    # Protection contre les attaques de type
+    content_type:
+        nosniff: true
+    
+    # Protection contre les attaques XSS
+    xss_protection:
+        enabled: true
+        mode_block: true

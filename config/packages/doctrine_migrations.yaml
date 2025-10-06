@@ -1,6 +1,19 @@
+# Configuration des migrations Doctrine
+# Les migrations permettent de gérer les changements de structure de la base de données
 doctrine_migrations:
+    # Dossier où sont stockées les fichiers de migration
     migrations_paths:
-        # namespace is arbitrary but should be different from App\Migrations
-        # as migrations classes should NOT be autoloaded
         'DoctrineMigrations': '%kernel.project_dir%/migrations'
+    
+    # Désactiver le profiler en production (améliore les performances)
     enable_profiler: false
+    
+    # Configuration du stockage des informations de migration
+    storage:
+        # Utiliser une table pour stocker les informations de migration
+        table_storage:
+            table_name: 'doctrine_migration_versions'        # Nom de la table de suivi
+            version_column_name: 'version'                  # Nom de la colonne version
+            version_column_length: 191                      # Longueur max de la version
+            executed_at_column_name: 'executed_at'          # Colonne date d'exécution
+            execution_time_column_name: 'execution_time'    # Colonne temps d'exécution

@@ -1,0 +1,63 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accès refusé - Site Immobilier{% endblock %}
+
+{% block body %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 text-center">
+            <header class="mb-5">
+                <h1 class="display-1 text-danger mb-4">403</h1>
+                <h2 class="h3 text-primary mb-3">Accès refusé</h2>
+                <p class="lead text-muted">
+                    Vous n'avez pas les permissions nécessaires pour accéder à cette page.
+                </p>
+            </header>
+
+            <section class="error-actions mb-5">
+                <div class="row justify-content-center">
+                    <div class="col-md-6">
+                        <div class="card shadow-sm">
+                            <div class="card-body p-4">
+                                <i class="fas fa-lock fa-3x text-danger mb-3"></i>
+                                <h5 class="mb-3">Que souhaitez-vous faire ?</h5>
+                                
+                                <div class="d-grid gap-3">
+                                    <a href="{{ path('app_home') }}" class="btn btn-primary">
+                                        <i class="fas fa-home me-2"></i>
+                                        Retour à l'accueil
+                                    </a>
+                                    
+                                    <a href="{{ path('app_login') }}" class="btn btn-success">
+                                        <i class="fas fa-sign-in-alt me-2"></i>
+                                        Se connecter
+                                    </a>
+                                    
+                                    <a href="{{ path('app_register') }}" class="btn btn-outline-primary">
+                                        <i class="fas fa-user-plus me-2"></i>
+                                        Créer un compte
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="error-help">
+                <div class="alert alert-warning">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Pourquoi cet accès est-il refusé ?
+                    </h6>
+                    <p class="mb-0">
+                        Cette page nécessite une authentification ou des permissions spéciales. 
+                        Si vous pensez qu'il s'agit d'une erreur, 
+                        <a href="{{ path('app_contact') }}" class="alert-link">contactez-nous</a>.
+                    </p>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,249 @@
+{# Template d'inscription des utilisateurs #}
+{# Ce template affiche le formulaire d'inscription avec un design moderne #}
+{# Il utilise Bootstrap pour le style et inclut la validation en temps réel #}
+
+{# Extension du template de base #}
+{% extends 'base.html.twig' %}
+
+{# Définition du titre de la page #}
+{% block title %}{{ pageTitle|default('Inscription') }} - {{ parent() }}{% endblock %}
+
+{# Définition des métadonnées de la page #}
+{% block meta %}
+    <meta name="description" content="{{ pageDescription|default('Créez votre compte utilisateur') }}">
+    <meta name="keywords" content="inscription, register, compte, utilisateur">
+{% endblock %}
+
+{# Définition du contenu principal de la page #}
+{% block body %}
+    {# ===== SECTION PRINCIPALE D'INSCRIPTION ===== #}
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                
+                {# ===== CARTE PRINCIPALE DU FORMULAIRE ===== #}
+                <div class="card shadow-lg border-0">
+                    
+                    {# ===== EN-TÊTE DE LA CARTE ===== #}
+                    <div class="card-header bg-success text-white text-center py-4">
+                        <h1 class="h3 mb-0">
+                            <i class="fas fa-user-plus me-2"></i>
+                            {{ pageTitle|default('Inscription') }}
+                        </h1>
+                        <p class="mb-0 mt-2 opacity-75">
+                            {{ pageDescription|default('Créez votre compte en quelques étapes') }}
+                        </p>
+                    </div>
+
+                    {# ===== CORPS DE LA CARTE ===== #}
+                    <div class="card-body p-4">
+                        
+                        {# ===== MESSAGES FLASH ===== #}
+                        {% for label, messages in app.flashes %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                                </div>
+                            {% endfor %}
+                        {% endfor %}
+
+                        {# ===== FORMULAIRE D'INSCRIPTION ===== #}
+                        {{ form_start(registrationForm, {
+                            'attr': {
+                                'class': 'needs-validation registration-form',
+                                'novalidate': true
+                            }
+                        }) }}
+
+                        {# ===== TOKEN CSRF ===== #}
+                        {# Protection contre les attaques CSRF #}
+                        {{ form_widget(registrationForm._token) }}
+
+                        {# ===== CHAMP PRÉNOM ===== #}
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form_label(registrationForm.firstName, 'Prénom', {
+                                        'label_attr': {
+                                            'class': 'form-label fw-bold'
+                                        }
+                                    }) }}
+                                    {{ form_widget(registrationForm.firstName, {
+                                        'attr': {
+                                            'class': 'form-control',
+                                            'placeholder': 'Votre prénom',
+                                            'autocomplete': 'given-name'
+                                        }
+                                    }) }}
+                                    {{ form_errors(registrationForm.firstName) }}
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        Votre prénom tel qu'il apparaîtra sur votre profil
+                                    </div>
+                                </div>
+                            </div>
+
+                            {# ===== CHAMP NOM ===== #}
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form_label(registrationForm.lastName, 'Nom', {
+                                        'label_attr': {
+                                            'class': 'form-label fw-bold'
+                                        }
+                                    }) }}
+                                    {{ form_widget(registrationForm.lastName, {
+                                        'attr': {
+                                            'class': 'form-control',
+                                            'placeholder': 'Votre nom',
+                                            'autocomplete': 'family-name'
+                                        }
+                                    }) }}
+                                    {{ form_errors(registrationForm.lastName) }}
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        Votre nom de famille
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# ===== CHAMP EMAIL ===== #}
+                        <div class="mb-3">
+                            {{ form_label(registrationForm.email, 'Adresse email', {
+                                'label_attr': {
+                                    'class': 'form-label fw-bold'
+                                }
+                            }) }}
+                            {{ form_widget(registrationForm.email, {
+                                'attr': {
+                                    'class': 'form-control',
+                                    'placeholder': 'exemple@email.com',
+                                    'autocomplete': 'email',
+                                    'type': 'email'
+                                }
+                            }) }}
+                            {{ form_errors(registrationForm.email) }}
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Cette adresse servira à vous connecter à votre compte
+                            </div>
+                        </div>
+
+                        {# ===== CHAMPS MOT DE PASSE ===== #}
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form_label(registrationForm.plainPassword.first, 'Mot de passe', {
+                                        'label_attr': {
+                                            'class': 'form-label fw-bold'
+                                        }
+                                    }) }}
+                                    {{ form_widget(registrationForm.plainPassword.first, {
+                                        'attr': {
+                                            'class': 'form-control',
+                                            'placeholder': 'Votre mot de passe',
+                                            'autocomplete': 'new-password'
+                                        }
+                                    }) }}
+                                    {{ form_errors(registrationForm.plainPassword.first) }}
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        Minimum 8 caractères avec majuscule, minuscule, chiffre et caractère spécial
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form_label(registrationForm.plainPassword.second, 'Confirmer le mot de passe', {
+                                        'label_attr': {
+                                            'class': 'form-label fw-bold'
+                                        }
+                                    }) }}
+                                    {{ form_widget(registrationForm.plainPassword.second, {
+                                        'attr': {
+                                            'class': 'form-control',
+                                            'placeholder': 'Confirmez votre mot de passe',
+                                            'autocomplete': 'new-password'
+                                        }
+                                    }) }}
+                                    {{ form_errors(registrationForm.plainPassword.second) }}
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        Répétez votre mot de passe
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# ===== CHAMP CONDITIONS ===== #}
+                        <div class="mb-4">
+                            <div class="form-check">
+                                {{ form_widget(registrationForm.agreeTerms, {
+                                    'attr': {
+                                        'class': 'form-check-input'
+                                    }
+                                }) }}
+                                {{ form_label(registrationForm.agreeTerms, 'J\'accepte les conditions d\'utilisation', {
+                                    'label_attr': {
+                                        'class': 'form-check-label'
+                                    }
+                                }) }}
+                                {{ form_errors(registrationForm.agreeTerms) }}
+                                <div class="form-text">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Vous devez accepter les conditions pour continuer
+                                </div>
+                            </div>
+                        </div>
+
+                        {# ===== BOUTON DE SOUMISSION ===== #}
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-success btn-lg" type="submit" id="submitButton">
+                                <i class="fas fa-user-plus me-2"></i>
+                                Créer mon compte
+                            </button>
+                        </div>
+
+                        {{ form_end(registrationForm) }}
+
+                    </div>
+
+                    {# ===== PIED DE LA CARTE ===== #}
+                    <div class="card-footer bg-light text-center py-3">
+                        <p class="mb-0">
+                            Vous avez déjà un compte ? 
+                            <a href="{{ path('app_login') }}" class="text-decoration-none fw-bold">
+                                Connectez-vous ici
+                            </a>
+                        </p>
+                    </div>
+
+                </div>
+
+                {# ===== INFORMATIONS COMPLÉMENTAIRES ===== #}
+                <div class="text-center mt-4">
+                    <small class="text-muted">
+                        <i class="fas fa-shield-alt me-1"></i>
+                        Vos données sont protégées et ne seront jamais partagées.
+                    </small>
+                </div>
+
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{# ===== BLOCS JAVASCRIPT ===== #}
+{# Ajout de scripts pour améliorer l'expérience utilisateur #}
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/registration.css') }}">
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('js/registration.js') }}"></script>
+{% endblock %}

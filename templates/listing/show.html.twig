@@ -1,0 +1,378 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ listing.title }} - Détails{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- En-tête de la page -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="mb-2">{{ listing.title }}</h1>
+                    <p class="text-muted mb-0">
+                        <i class="fas fa-tag"></i> {{ listing.category.name }} - 
+                        <i class="fas fa-map-marker-alt"></i> {{ listing.city }} ({{ listing.zipcode }})
+                    </p>
+                </div>
+                
+                <div class="d-flex gap-2">
+                                    <a href="{{ path('app_listing_index') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Retour à la liste
+                    </a>
+                    
+                    {% if is_granted('IS_AUTHENTICATED_FULLY') %}
+                        {% if listing.owner == app.user or is_granted('ROLE_ADMIN') %}
+                                                <a href="{{ path('app_listing_edit', {'id': listing.id}) }}" class="btn btn-outline-primary">
+                                <i class="fas fa-edit"></i> Modifier
+                            </a>
+                            <button type="button" class="btn btn-outline-danger" onclick="confirmDelete()">
+                                <i class="fas fa-trash"></i> Supprimer
+                            </button>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Messages flash -->
+            {% for message in app.flashes('success') %}
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle"></i> {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+
+            <!-- Informations principales -->
+            <div class="row">
+                <!-- Colonne principale -->
+                <div class="col-lg-8">
+                    <!-- Image principale (placeholder pour l'instant) -->
+                    {# ===== PHOTOS DE L'ANNONCE ===== #}
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="fas fa-images me-2"></i>
+                                Photos ({{ listing.photos|length }})
+                            </h5>
+                            {% if app.user and app.user == listing.owner %}
+                                <a href="{{ path('app_photo_add', {listingId: listing.id}) }}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-plus me-1"></i>
+                                    Ajouter une photo
+                                </a>
+                            {% endif %}
+                        </div>
+                        <div class="card-body">
+                            {% if listing.photos is empty %}
+                                <div class="text-center py-4">
+                                    <i class="fas fa-images fa-3x text-muted mb-3"></i>
+                                    <h6 class="text-muted">Aucune photo</h6>
+                                    <p class="text-muted mb-0">
+                                        {% if app.user and app.user == listing.owner %}
+                                            Commencez par ajouter des photos à votre annonce
+                                        {% else %}
+                                            Aucune photo disponible pour cette annonce
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            {% else %}
+                                {# ===== PHOTO PRINCIPALE ===== #}
+                                {% set mainPhoto = listing.photos|filter(p => p.isMain)|first %}
+                                {% if mainPhoto %}
+                                    <div class="text-center mb-4">
+                                        <img src="{{ asset('uploads/photos/' ~ mainPhoto.name) }}" 
+                                             alt="{{ listing.title }}" 
+                                             class="img-fluid rounded shadow" 
+                                             style="max-height: 400px; object-fit: cover;">
+                                        {% if mainPhoto.caption %}
+                                            <p class="text-muted mt-2 mb-0">
+                                                <em>{{ mainPhoto.caption }}</em>
+                                            </p>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+
+                                {# ===== GALERIE DE PHOTOS ===== #}
+                                {% if listing.photos|length > 1 %}
+                                    <div class="row">
+                                        {% for photo in listing.photos|sort((a, b) => a.displayOrder <=> b.displayOrder) %}
+                                            {% if not photo.isMain %}
+                                                <div class="col-md-4 col-sm-6 mb-3">
+                                                    <div class="position-relative">
+                                                        <img src="{{ asset('uploads/photos/' ~ photo.name) }}" 
+                                                             alt="{{ listing.title }}" 
+                                                             class="img-fluid rounded shadow-sm" 
+                                                             style="width: 100%; height: 200px; object-fit: cover;">
+                                                        
+                                                        {% if app.user and app.user == listing.owner %}
+                                                            <div class="position-absolute top-0 end-0 p-2">
+                                                                <div class="btn-group btn-group-sm" role="group">
+                                                                    <form method="post" action="{{ path('app_photo_set_main', {id: photo.id}) }}" class="d-inline">
+                                                                        <button type="submit" class="btn btn-outline-primary btn-sm" 
+                                                                                title="Définir comme photo principale">
+                                                                            <i class="fas fa-star"></i>
+                                                                        </button>
+                                                                    </form>
+                                                                    
+                                                                    <form method="post" action="{{ path('app_photo_delete', {id: photo.id}) }}" class="d-inline">
+                                                                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ photo.id) }}">
+                                                                        <button type="submit" class="btn btn-outline-danger btn-sm" 
+                                                                                title="Supprimer cette photo"
+                                                                                onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette photo ?')">
+                                                                            <i class="fas fa-trash"></i>
+                                                                        </button>
+                                                                    </form>
+                                                                </div>
+                                                            </div>
+                                                        {% endif %}
+                                                        
+                                                        {% if photo.caption %}
+                                                            <div class="mt-2">
+                                                                <small class="text-muted">
+                                                                    <em>{{ photo.caption }}</em>
+                                                                </small>
+                                                            </div>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+
+                                {# ===== LIEN VERS LA GALERIE COMPLÈTE ===== #}
+                                {% if listing.photos|length > 3 %}
+                                    <div class="text-center mt-4">
+                                        <a href="{{ path('app_photo_gallery', {listingId: listing.id}) }}" class="btn btn-outline-primary">
+                                            <i class="fas fa-images me-2"></i>
+                                            Voir toutes les photos ({{ listing.photos|length }})
+                                        </a>
+                                    </div>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Description détaillée -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-align-left"></i> Description
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">{{ listing.description }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Caractéristiques détaillées -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-info-circle"></i> Caractéristiques
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <ul class="list-unstyled">
+                                        <li class="mb-2">
+                                            <i class="fas fa-ruler-combined text-primary"></i>
+                                            <strong>Surface :</strong> {{ listing.surface }} m²
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-door-open text-primary"></i>
+                                            <strong>Pièces :</strong> {{ listing.rooms }}
+                                        </li>
+                                        {% if listing.bedrooms %}
+                                            <li class="mb-2">
+                                                <i class="fas fa-bed text-primary"></i>
+                                                <strong>Chambres :</strong> {{ listing.bedrooms }}
+                                            </li>
+                                        {% endif %}
+                                        <li class="mb-2">
+                                            <i class="fas fa-home text-primary"></i>
+                                            <strong>Type :</strong> {{ listing.propertyType.getLabel() }}
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <ul class="list-unstyled">
+                                        <li class="mb-2">
+                                            <i class="fas fa-calendar text-primary"></i>
+                                            <strong>Disponible :</strong> 
+                                            {% if listing.availability %}
+                                                {{ listing.availability|date('d/m/Y') }}
+                                            {% else %}
+                                                Immédiatement
+                                            {% endif %}
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-tag text-primary"></i>
+                                            <strong>Statut :</strong> 
+                                            <span class="badge bg-{{ listing.isPublished() ? 'success' : 'warning' }}">
+                                                {{ listing.status.getLabel() }}
+                                            </span>
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-clock text-primary"></i>
+                                            <strong>Publié le :</strong> {{ listing.createdAt|date('d/m/Y') }}
+                                        </li>
+                                        {% if listing.updatedAt != listing.createdAt %}
+                                            <li class="mb-2">
+                                                <i class="fas fa-edit text-primary"></i>
+                                                <strong>Modifié le :</strong> {{ listing.updatedAt|date('d/m/Y') }}
+                                            </li>
+                                        {% endif %}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Équipements (si disponibles) -->
+                    {% if listing.equipments %}
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-tools"></i> Équipements
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <p class="card-text">{{ listing.equipments }}</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Colonne latérale -->
+                <div class="col-lg-4">
+                    <!-- Prix et contact -->
+                    <div class="card mb-4 sticky-top" style="top: 20px;">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-euro-sign"></i> Prix
+                            </h5>
+                        </div>
+                        <div class="card-body text-center">
+                            <h2 class="text-primary mb-3">{{ listing.formattedPrice }}</h2>
+                            
+                            {% if listing.transactionType.isLocation() %}
+                                <p class="text-muted mb-3">
+                                    <i class="fas fa-calendar-alt"></i> 
+                                    Prix mensuel pour la location
+                                </p>
+                            {% else %}
+                                <p class="text-muted mb-3">
+                                    <i class="fas fa-handshake"></i> 
+                                    Prix de vente
+                                </p>
+                            {% endif %}
+
+                            <!-- Bouton de contact (à implémenter plus tard) -->
+                            <button class="btn btn-success btn-lg w-100 mb-3" disabled>
+                                <i class="fas fa-envelope"></i> Contacter le propriétaire
+                            </button>
+                            
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle"></i> 
+                                La messagerie sera disponible prochainement
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- Informations du propriétaire -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-user"></i> Propriétaire
+                            </h5>
+                        </div>
+                        <div class="card-body text-center">
+                            <div class="mb-3">
+                                <i class="fas fa-user-circle fa-3x text-muted"></i>
+                            </div>
+                            <h6 class="mb-2">{{ listing.owner.fullName }}</h6>
+                            <p class="text-muted mb-0">
+                                <i class="fas fa-calendar"></i> 
+                                Membre depuis {{ listing.owner.createdAt|date('m/Y') }}
+                            </p>
+                            
+                            {% if listing.owner.hasProperties() %}
+                                <p class="text-muted mb-0 mt-2">
+                                    <i class="fas fa-home"></i> 
+                                    {{ listing.owner.propertiesCount }} bien(s) publié(s)
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Localisation -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-map-marker-alt"></i> Localisation
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if listing.address %}
+                                <p class="mb-2">
+                                    <strong>Adresse :</strong><br>
+                                    {{ listing.address }}
+                                </p>
+                            {% endif %}
+                            
+                            <p class="mb-2">
+                                <strong>Ville :</strong> {{ listing.city }}
+                            </p>
+                            
+                            <p class="mb-0">
+                                <strong>Code postal :</strong> {{ listing.zipcode }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Actions rapides -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-star"></i> Actions
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-outline-warning" disabled>
+                                    <i class="fas fa-heart"></i> Ajouter aux favoris
+                                </button>
+                                
+                                <button class="btn btn-outline-info" disabled>
+                                    <i class="fas fa-share"></i> Partager
+                                </button>
+                                
+                                <button class="btn btn-outline-secondary" disabled>
+                                    <i class="fas fa-print"></i> Imprimer
+                                </button>
+                            </div>
+                            
+                            <small class="text-muted mt-3 d-block">
+                                <i class="fas fa-info-circle"></i> 
+                                Ces fonctionnalités seront disponibles prochainement
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Formulaire de suppression caché -->
+        <form id="deleteForm" method="post" action="{{ path('app_listing_delete', {'id': listing.id}) }}" style="display: none;">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ listing.id) }}">
+</form>
+
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('js/listing-show.js') }}"></script>
+{% endblock %}

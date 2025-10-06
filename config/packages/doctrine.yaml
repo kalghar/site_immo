@@ -1,31 +1,59 @@
+# Configuration Doctrine ORM pour Symfony
+# Doctrine gère la connexion à la base de données et le mapping des entités
 doctrine:
+    # Configuration de la connexion à la base de données
     dbal:
+        # URL de connexion (récupérée depuis les variables d'environnement)
         url: '%env(resolve:DATABASE_URL)%'
-
-        # IMPORTANT: You MUST configure your server version,
-        # either here or in the DATABASE_URL env var (see .env file)
-        #server_version: '16'
-
-        profiling_collect_backtrace: '%kernel.debug%'
-        use_savepoints: true
+        
+        # Configuration spécifique PostgreSQL
+        server_version: '16'        # Version de PostgreSQL utilisée
+        charset: utf8               # Encodage des caractères
+        default_table_options:      # Options par défaut pour les tables
+            charset: utf8           # Encodage des tables
+            collate: utf8_unicode_ci # Règles de tri des caractères
+        
+        # Optimisations de performance
+        logging: false              # Désactive le logging (améliore les performances)
+        profiling: false            # Désactive le profiling (améliore les performances)
+        
+        # Driver PostgreSQL (IMPORTANT : doit correspondre à votre base de données)
+        driver: pdo_pgsql          # Driver PostgreSQL (pas pdo_mysql !)
+    
+    # Configuration de l'ORM (Object-Relational Mapping)
     orm:
+        # Génération automatique des classes proxy (pour la lazy loading)
         auto_generate_proxy_classes: true
+        
+        # Activation des "ghost objects" pour de meilleures performances
         enable_lazy_ghost_objects: true
+        
+        # Validation des champs déclarés dans les entités
         report_fields_where_declared: true
+        
+        # Validation du mapping XML (si utilisé)
         validate_xml_mapping: true
+        
+        # Stratégie de nommage des tables et colonnes
         naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
-        identity_generation_preferences:
-            Doctrine\DBAL\Platforms\PostgreSQLPlatform: identity
+        
+        # Mapping automatique des entités
         auto_mapping: true
+        
+        # Configuration des mappings d'entités
         mappings:
-            App:
-                type: attribute
-                is_bundle: false
-                dir: '%kernel.project_dir%/src/Entity'
-                prefix: 'App\Entity'
-                alias: App
+            App:                    # Namespace principal de l'application
+                type: attribute     # Utilise les attributs PHP 8 pour le mapping
+                is_bundle: false    # Pas un bundle Symfony
+                dir: '%kernel.project_dir%/src/Entity'  # Dossier des entités
+                prefix: 'App\Entity' # Préfixe des classes d'entités
+                alias: App          # Alias pour ce mapping
+        
+        # Configuration du contrôleur de résolution (activé mais sans auto_mapping)
         controller_resolver:
-            auto_mapping: false
+            enabled: true           # Activé pour le bon fonctionnement
+            auto_mapping: false     # Désactivé pour éviter la dépréciation
+            evict_cache: false
 
 when@test:
     doctrine:

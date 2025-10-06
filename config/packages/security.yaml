@@ -1,29 +1,69 @@
 security:
-    # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
+    # ===== CONFIGURATION DES HACHEURS DE MOTS DE PASSE =====
+    # Définit comment les mots de passe sont chiffrés et vérifiés
     password_hashers:
+        # Hacheur pour l'entité User (utilise l'algorithme bcrypt)
+        App\Entity\User: 'auto'
+        # Hacheur par défaut pour les autres entités
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
-    # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
+
+    # ===== CONFIGURATION DES FOURNISSEURS D'UTILISATEURS =====
+    # Définit d'où viennent les utilisateurs (base de données, LDAP, etc.)
     providers:
-        users_in_memory: { memory: null }
+        # Fournisseur principal utilisant l'entité User
+        app_user_provider:
+            entity:
+                # Classe de l'entité utilisateur
+                class: App\Entity\User
+                # Champ utilisé comme identifiant unique (email)
+                property: email
+
+    # ===== CONFIGURATION DES PARFEUX (FIREWALLS) =====
+    # Définit les zones de sécurité et comment elles sont protégées
     firewalls:
+        # ===== PARFEU DE DÉVELOPPEMENT =====
+        # Permet l'accès aux outils de développement (profiler, etc.)
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
+
+        # ===== PARFEU PRINCIPAL =====
+        # Gère l'authentification pour toutes les autres routes
         main:
+            # Désactive l'authentification pour certaines routes
             lazy: true
-            provider: users_in_memory
+            
+            # Configuration de l'authentification par formulaire
+            custom_authenticator: App\Security\AppAuthenticator
+            
+            # Gestion de la déconnexion
+            logout:
+                # Route de déconnexion
+                path: app_logout
+                # Redirection après déconnexion
+                target: app_home
+            
+            # Gestion de la connexion échouée
+            entry_point: App\Security\AppAuthenticator
 
-            # activate different ways to authenticate
-            # https://symfony.com/doc/current/security.html#the-firewall
-
-            # https://symfony.com/doc/current/security/impersonating_user.html
-            # switch_user: true
-
-    # Easy way to control access for large sections of your site
-    # Note: Only the *first* access control that matches will be used
+    # ===== CONFIGURATION DU CONTRÔLE D'ACCÈS =====
+    # Définit quelles routes nécessitent une authentification
     access_control:
-        # - { path: ^/admin, roles: ROLE_ADMIN }
-        # - { path: ^/profile, roles: ROLE_USER }
+        # Page d'accueil accessible à tous
+        - { path: ^/home, roles: PUBLIC_ACCESS }
+        # Page d'inscription accessible à tous
+        - { path: ^/register, roles: PUBLIC_ACCESS }
+        # Page de connexion accessible à tous
+        - { path: ^/login, roles: PUBLIC_ACCESS }
+        # Page racine accessible à tous
+        - { path: ^/$, roles: PUBLIC_ACCESS }
+        # Assets et ressources publiques accessibles à tous
+        - { path: ^/assets/, roles: PUBLIC_ACCESS }
+        - { path: ^/_profiler/, roles: PUBLIC_ACCESS }
+        - { path: ^/_wdt/, roles: PUBLIC_ACCESS }
+        # Routes protégées nécessitent une connexion
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/profile, roles: ROLE_USER }
 
 when@test:
     security:

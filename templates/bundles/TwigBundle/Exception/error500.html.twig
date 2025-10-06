@@ -1,0 +1,79 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Erreur serveur - Site Immobilier{% endblock %}
+
+{% block body %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 text-center">
+            <header class="mb-5">
+                <h1 class="display-1 text-danger mb-4">500</h1>
+                <h2 class="h3 text-primary mb-3">Erreur serveur</h2>
+                <p class="lead text-muted">
+                    Une erreur inattendue s'est produite. Nos équipes ont été notifiées.
+                </p>
+            </header>
+
+            <section class="error-actions mb-5">
+                <div class="row justify-content-center">
+                    <div class="col-md-6">
+                        <div class="card shadow-sm">
+                            <div class="card-body p-4">
+                                <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                                <h5 class="mb-3">Que souhaitez-vous faire ?</h5>
+                                
+                                <div class="d-grid gap-3">
+                                    <a href="{{ path('app_home') }}" class="btn btn-primary">
+                                        <i class="fas fa-home me-2"></i>
+                                        Retour à l'accueil
+                                    </a>
+                                    
+                                    <a href="{{ path('app_listing_index') }}" class="btn btn-outline-primary">
+                                        <i class="fas fa-list me-2"></i>
+                                        Voir les annonces
+                                    </a>
+                                    
+                                    <a href="{{ path('app_contact') }}" class="btn btn-outline-danger">
+                                        <i class="fas fa-exclamation-circle me-2"></i>
+                                        Signaler le problème
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="error-help">
+                <div class="alert alert-danger">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Que s'est-il passé ?
+                    </h6>
+                    <p class="mb-0">
+                        Une erreur technique s'est produite sur nos serveurs. 
+                        Si le problème persiste, 
+                        <a href="{{ path('app_contact') }}" class="alert-link">contactez-nous</a> 
+                        en décrivant ce que vous faisiez au moment de l'erreur.
+                    </p>
+                </div>
+            </section>
+
+            <section class="error-tips">
+                <div class="alert alert-info">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-lightbulb me-2"></i>
+                        Conseils pour résoudre le problème
+                    </h6>
+                    <ul class="text-start mb-0">
+                        <li>Rafraîchissez la page</li>
+                        <li>Vérifiez votre connexion internet</li>
+                        <li>Essayez d'accéder à la page d'accueil</li>
+                        <li>Si le problème persiste, revenez plus tard</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

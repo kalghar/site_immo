@@ -1,0 +1,270 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord - {{ user.firstName }} {{ user.lastName }}{% endblock %}
+
+{% block body %}
+<div class="container my-5">
+    <header class="mb-5">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="h2 mb-2">
+                    <i class="fas fa-tachometer-alt text-primary me-3"></i>
+                    Tableau de bord
+                </h1>
+                <p class="text-muted mb-0">
+                    Bienvenue {{ user.firstName }} ! Gérez vos annonces immobilières
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="{{ path('app_listing_new') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>
+                    Nouvelle annonce
+                </a>
+            </div>
+        </div>
+    </header>
+
+    {# ===== MESSAGES FLASH ===== #}
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label == 'error' ? 'danger' : label }} alert-dismissible fade show" role="alert">
+                <i class="fas fa-{% if label == 'success' %}check-circle{% elseif label == 'error' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    {# ===== RÉSUMÉ STATISTIQUES ===== #}
+    <section class="mb-5">
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-home fa-2x text-primary mb-3"></i>
+                        <h5 class="card-title">{{ listings|length }}</h5>
+                        <p class="card-text text-muted">Total annonces</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-eye fa-2x text-success mb-3"></i>
+                        <h5 class="card-title">{{ listings|filter(l => l.status == 'published')|length }}</h5>
+                        <p class="card-text text-muted">Publiées</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-edit fa-2x text-warning mb-3"></i>
+                        <h5 class="card-title">{{ listings|filter(l => l.status == 'draft')|length }}</h5>
+                        <p class="card-text text-muted">Brouillons</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-chart-line fa-2x text-info mb-3"></i>
+                        <h5 class="card-title">
+                            <a href="{{ path('app_dashboard_statistics') }}" class="text-decoration-none">
+                                Statistiques
+                            </a>
+                        </h5>
+                        <p class="card-text text-muted">Voir détails</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# ===== LISTE DES ANNONCES ===== #}
+    <section class="mb-5">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="h5 mb-0">
+                    <i class="fas fa-list me-2"></i>
+                    Mes annonces ({{ listings|length }})
+                </h3>
+            </div>
+            <div class="card-body p-0">
+                {% if listings is empty %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-home fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">Aucune annonce</h5>
+                        <p class="text-muted mb-4">
+                            Vous n'avez pas encore créé d'annonce immobilière.
+                        </p>
+                        <a href="{{ path('app_listing_new') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>
+                            Créer votre première annonce
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Annonce</th>
+                                    <th>Statut</th>
+                                    <th>Prix</th>
+                                    <th>Localisation</th>
+                                    <th>Date création</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for listing in listings %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                {% if listing.mainPhoto %}
+                                                    <img src="{{ asset('uploads/photos/' ~ listing.mainPhoto.name) }}" 
+                                                         alt="{{ listing.title }}" 
+                                                         class="rounded me-3" 
+                                                         style="width: 50px; height: 50px; object-fit: cover;">
+                                                {% else %}
+                                                    <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" 
+                                                         style="width: 50px; height: 50px;">
+                                                        <i class="fas fa-home text-muted"></i>
+                                                    </div>
+                                                {% endif %}
+                                                <div>
+                                                    <h6 class="mb-1">
+                                                        <a href="{{ path('app_listing_show', {id: listing.id}) }}" 
+                                                           class="text-decoration-none">
+                                                            {{ listing.title }}
+                                                        </a>
+                                                    </h6>
+                                                    <small class="text-muted">
+                                                        {{ listing.propertyType.value }} • {{ listing.surface }}m² • {{ listing.rooms }} pièces
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            {% if listing.status == 'published' %}
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-eye me-1"></i>
+                                                    Publiée
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-warning">
+                                                    <i class="fas fa-edit me-1"></i>
+                                                    Brouillon
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <strong class="text-primary">
+                                                {{ listing.price|number_format(0, ',', ' ') }} €
+                                            </strong>
+                                            {% if listing.transactionType.value == 'location' %}
+                                                <small class="text-muted">/mois</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">
+                                                <i class="fas fa-map-marker-alt me-1"></i>
+                                                {{ listing.city }} ({{ listing.zipcode }})
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">
+                                                {{ listing.createdAt|date('d/m/Y') }}
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <a href="{{ path('app_listing_show', {id: listing.id}) }}" 
+                                                   class="btn btn-outline-primary" 
+                                                   title="Voir">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <a href="{{ path('app_listing_edit', {id: listing.id}) }}" 
+                                                   class="btn btn-outline-warning" 
+                                                   title="Modifier">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                
+                                                {# Bouton changement de statut #}
+                                                <form method="post" action="{{ path('app_dashboard_toggle_status', {id: listing.id}) }}" 
+                                                      class="d-inline">
+                                                    <button type="submit" class="btn btn-outline-info" 
+                                                            title="{% if listing.status == 'published' %}Mettre en brouillon{% else %}Publier{% endif %}">
+                                                        <i class="fas fa-{% if listing.status == 'published' %}eye-slash{% else %}eye{% endif %}"></i>
+                                                    </button>
+                                                </form>
+
+                                                {# Bouton suppression avec confirmation #}
+                                                <button type="button" 
+                                                        class="btn btn-outline-danger" 
+                                                        title="Supprimer"
+                                                        onclick="confirmDelete({{ listing.id }}, '{{ listing.title|escape('js') }}')">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+
+                                            {# Formulaire de suppression caché #}
+                                            <form id="delete-form-{{ listing.id }}" 
+                                                  method="post" 
+                                                  action="{{ path('app_dashboard_delete', {id: listing.id}) }}" 
+                                                  style="display: none;">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ listing.id) }}">
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    {# ===== ACTIONS RAPIDES ===== #}
+    <section class="mb-5">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="h5 mb-0">
+                    <i class="fas fa-bolt me-2"></i>
+                    Actions rapides
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <a href="{{ path('app_listing_new') }}" class="btn btn-primary w-100">
+                            <i class="fas fa-plus me-2"></i>
+                            Nouvelle annonce
+                        </a>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <a href="{{ path('app_listing_index') }}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-search me-2"></i>
+                            Voir toutes les annonces
+                        </a>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <a href="{{ path('app_dashboard_statistics') }}" class="btn btn-outline-info w-100">
+                            <i class="fas fa-chart-bar me-2"></i>
+                            Mes statistiques
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+{% endblock %}
+
+{# ===== SCRIPT DE CONFIRMATION DE SUPPRESSION ===== #}
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('js/dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ pageTitle|default('Contactez-nous') }} - Site Immobilier{% endblock %}
+
+{% block body %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            {# ===== EN-TÊTE DE LA PAGE ===== #}
+            <header class="text-center mb-5">
+                <h1 class="display-4 text-primary mb-3">
+                    <i class="fas fa-envelope me-3"></i>
+                    {{ pageTitle|default('Contactez-nous') }}
+                </h1>
+                <p class="lead text-muted">
+                    {{ pageDescription|default('Formulaire de contact pour toute question ou demande de renseignements') }}
+                </p>
+                <hr class="my-4">
+            </header>
+
+            {# ===== MESSAGES FLASH (ACCUSÉ DE RÉCEPTION) ===== #}
+            <section class="flash-messages mb-4">
+                {% for message in app.flashes('success') %}
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+
+                {% for message in app.flashes('error') %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </section>
+
+            {# ===== FORMULAIRE DE CONTACT ===== #}
+            <section class="contact-form">
+                <div class="card shadow-sm">
+                    <header class="card-header bg-primary text-white">
+                        <h2 class="h5 mb-0">
+                            <i class="fas fa-paper-plane me-2"></i>
+                            Envoyez-nous votre message
+                        </h2>
+                    </header>
+                    <div class="card-body p-4">
+                        {{ form_start(contactForm, {
+                            'attr': {
+                                'class': 'needs-validation',
+                                'novalidate': 'novalidate'
+                            }
+                        }) }}
+
+                        <div class="row">
+                            {# Nom #}
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(contactForm.name, null, {
+                                    'label_attr': {'class': 'form-label fw-bold'}
+                                }) }}
+                                {{ form_widget(contactForm.name) }}
+                                {{ form_help(contactForm.name) }}
+                                {{ form_errors(contactForm.name) }}
+                            </div>
+
+                            {# Email #}
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(contactForm.email, null, {
+                                    'label_attr': {'class': 'form-label fw-bold'}
+                                }) }}
+                                {{ form_widget(contactForm.email) }}
+                                {{ form_help(contactForm.email) }}
+                                {{ form_errors(contactForm.email) }}
+                            </div>
+                        </div>
+
+                        {# Sujet #}
+                        <div class="mb-3">
+                            {{ form_label(contactForm.subject, null, {
+                                'label_attr': {'class': 'form-label fw-bold'}
+                            }) }}
+                            {{ form_widget(contactForm.subject) }}
+                            {{ form_help(contactForm.subject) }}
+                            {{ form_errors(contactForm.subject) }}
+                        </div>
+
+                        {# Message #}
+                        <div class="mb-4">
+                            {{ form_label(contactForm.message, null, {
+                                'label_attr': {'class': 'form-label fw-bold'}
+                            }) }}
+                            {{ form_widget(contactForm.message) }}
+                            {{ form_help(contactForm.message) }}
+                            {{ form_errors(contactForm.message) }}
+                        </div>
+
+                        {# Bouton d'envoi #}
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-paper-plane me-2"></i>
+                                Envoyer le message
+                            </button>
+                        </div>
+
+                        {{ form_end(contactForm) }}
+                    </div>
+                </div>
+            </section>
+
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{# ===== SCRIPT DE VALIDATION CLIENT ===== #}
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('js/contact.js') }}"></script>
+{% endblock %}

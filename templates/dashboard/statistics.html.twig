@@ -1,0 +1,296 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Statistiques - {{ user.firstName }} {{ user.lastName }}{% endblock %}
+
+{% block body %}
+<div class="container my-5">
+    <header class="mb-5">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="h2 mb-2">
+                    <i class="fas fa-chart-bar text-primary me-3"></i>
+                    Mes statistiques
+                </h1>
+                <p class="text-muted mb-0">
+                    Analysez vos performances et l'activité de vos annonces
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="{{ path('app_dashboard') }}" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Retour au tableau de bord
+                </a>
+            </div>
+        </div>
+    </header>
+
+    {# ===== RÉSUMÉ GLOBAL ===== #}
+    <section class="mb-5">
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-home fa-2x text-primary mb-3"></i>
+                        <h3 class="card-title text-primary">{{ statistics.total_listings }}</h3>
+                        <p class="card-text text-muted">Total annonces</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-eye fa-2x text-success mb-3"></i>
+                        <h3 class="card-title text-success">{{ statistics.published_listings }}</h3>
+                        <p class="card-text text-muted">Annonces publiées</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-edit fa-2x text-warning mb-3"></i>
+                        <h3 class="card-title text-warning">{{ statistics.draft_listings }}</h3>
+                        <p class="card-text text-muted">Brouillons</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-percentage fa-2x text-info mb-3"></i>
+                        <h3 class="card-title text-info">
+                            {% if statistics.total_listings > 0 %}
+                                {{ ((statistics.published_listings / statistics.total_listings) * 100)|round(1) }}%
+                            {% else %}
+                                0%
+                            {% endif %}
+                        </h3>
+                        <p class="card-text text-muted">Taux de publication</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# ===== RÉPARTITION PAR TYPE DE BIEN ===== #}
+    <section class="mb-5">
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h4 class="h5 mb-0">
+                            <i class="fas fa-chart-pie me-2"></i>
+                            Répartition par type de bien
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        {% set typeStats = {} %}
+                        {% for listing in statistics.recent_listings %}
+                            {% set type = listing.propertyType.value %}
+                            {% if typeStats[type] is defined %}
+                                {% set typeStats = typeStats|merge({(type): typeStats[type] + 1}) %}
+                            {% else %}
+                                {% set typeStats = typeStats|merge({(type): 1}) %}
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if typeStats is not empty %}
+                            <div class="row">
+                                {% for type, count in typeStats %}
+                                    <div class="col-6 mb-3">
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-primary rounded me-3" style="width: 20px; height: 20px;"></div>
+                                            <div>
+                                                <strong>{{ type|capitalize }}</strong>
+                                                <br>
+                                                <small class="text-muted">{{ count }} annonce{{ count > 1 ? 's' : '' }}</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted text-center">Aucune donnée disponible</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h4 class="h5 mb-0">
+                            <i class="fas fa-chart-line me-2"></i>
+                            Répartition par type de transaction
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        {% set transactionStats = {} %}
+                        {% for listing in statistics.recent_listings %}
+                            {% set type = listing.transactionType.value %}
+                            {% if transactionStats[type] is defined %}
+                                {% set transactionStats = transactionStats|merge({(type): transactionStats[type] + 1}) %}
+                            {% else %}
+                                {% set transactionStats = transactionStats|merge({(type): 1}) %}
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if transactionStats is not empty %}
+                            <div class="row">
+                                {% for type, count in transactionStats %}
+                                    <div class="col-6 mb-3">
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-{% if type == 'vente' %}success{% else %}info{% endif %} rounded me-3" style="width: 20px; height: 20px;"></div>
+                                            <div>
+                                                <strong>{{ type|capitalize }}</strong>
+                                                <br>
+                                                <small class="text-muted">{{ count }} annonce{{ count > 1 ? 's' : '' }}</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted text-center">Aucune donnée disponible</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# ===== ANNONCES RÉCENTES ===== #}
+    <section class="mb-5">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="h5 mb-0">
+                    <i class="fas fa-clock me-2"></i>
+                    Annonces récentes ({{ statistics.recent_listings|length }})
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if statistics.recent_listings is not empty %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Annonce</th>
+                                    <th>Statut</th>
+                                    <th>Prix</th>
+                                    <th>Date création</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for listing in statistics.recent_listings %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                {% if listing.mainPhoto %}
+                                                    <img src="{{ asset('uploads/photos/' ~ listing.mainPhoto.name) }}" 
+                                                         alt="{{ listing.title }}" 
+                                                         class="rounded me-3" 
+                                                         style="width: 40px; height: 40px; object-fit: cover;">
+                                                {% else %}
+                                                    <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" 
+                                                         style="width: 40px; height: 40px;">
+                                                        <i class="fas fa-home text-muted"></i>
+                                                    </div>
+                                                {% endif %}
+                                                <div>
+                                                    <h6 class="mb-1">{{ listing.title }}</h6>
+                                                    <small class="text-muted">
+                                                        {{ listing.propertyType.value }} • {{ listing.surface }}m²
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            {% if listing.status == 'published' %}
+                                                <span class="badge bg-success">Publiée</span>
+                                            {% else %}
+                                                <span class="badge bg-warning">Brouillon</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <strong class="text-primary">
+                                                {{ listing.price|number_format(0, ',', ' ') }} €
+                                            </strong>
+                                            {% if listing.transactionType.value == 'location' %}
+                                                <small class="text-muted">/mois</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">
+                                                {{ listing.createdAt|date('d/m/Y H:i') }}
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <a href="{{ path('app_listing_show', {id: listing.id}) }}" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">Aucune annonce récente</h5>
+                        <p class="text-muted">Commencez par créer votre première annonce</p>
+                        <a href="{{ path('app_listing_new') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>
+                            Créer une annonce
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    {# ===== CONSEILS ET RECOMMANDATIONS ===== #}
+    <section class="mb-5">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="h5 mb-0">
+                    <i class="fas fa-lightbulb me-2"></i>
+                    Conseils et recommandations
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="alert alert-info">
+                            <h6 class="alert-heading">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Optimisez vos annonces
+                            </h6>
+                            <ul class="mb-0">
+                                <li>Ajoutez des photos de qualité</li>
+                                <li>Rédigez des descriptions détaillées</li>
+                                <li>Mettez à jour régulièrement vos annonces</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="alert alert-warning">
+                            <h6 class="alert-heading">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Améliorez votre visibilité
+                            </h6>
+                            <ul class="mb-0">
+                                <li>Publiez vos brouillons pour plus de visibilité</li>
+                                <li>Utilisez des mots-clés pertinents</li>
+                                <li>Répondez rapidement aux demandes</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

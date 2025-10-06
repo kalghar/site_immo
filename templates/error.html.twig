@@ -1,0 +1,142 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Erreur {{ status_code }} - Site Immobilier{% endblock %}
+
+{% block body %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 text-center">
+            <header class="mb-5">
+                <h1 class="display-1 text-{% if status_code == 404 %}muted{% elseif status_code == 403 %}danger{% else %}warning{% endif %} mb-4">
+                    {{ status_code }}
+                </h1>
+                
+                {% if status_code == 404 %}
+                    <h2 class="h3 text-primary mb-3">Page non trouvée</h2>
+                    <p class="lead text-muted">
+                        Désolé, la page que vous recherchez n'existe pas ou a été déplacée.
+                    </p>
+                {% elseif status_code == 403 %}
+                    <h2 class="h3 text-primary mb-3">Accès refusé</h2>
+                    <p class="lead text-muted">
+                        Vous n'avez pas les permissions nécessaires pour accéder à cette page.
+                    </p>
+                {% else %}
+                    <h2 class="h3 text-primary mb-3">Erreur serveur</h2>
+                    <p class="lead text-muted">
+                        Une erreur inattendue s'est produite. Nos équipes ont été notifiées.
+                    </p>
+                {% endif %}
+            </header>
+
+            <section class="error-actions mb-5">
+                <div class="row justify-content-center">
+                    <div class="col-md-6">
+                        <div class="card shadow-sm">
+                            <div class="card-body p-4">
+                                {% if status_code == 404 %}
+                                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                                    <h5 class="mb-3">Que souhaitez-vous faire ?</h5>
+                                {% elseif status_code == 403 %}
+                                    <i class="fas fa-lock fa-3x text-danger mb-3"></i>
+                                    <h5 class="mb-3">Que souhaitez-vous faire ?</h5>
+                                {% else %}
+                                    <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                                    <h5 class="mb-3">Que souhaitez-vous faire ?</h5>
+                                {% endif %}
+                                
+                                <div class="d-grid gap-3">
+                                    <a href="{{ path('app_home') }}" class="btn btn-primary">
+                                        <i class="fas fa-home me-2"></i>
+                                        Retour à l'accueil
+                                    </a>
+                                    
+                                    <a href="{{ path('app_listing_index') }}" class="btn btn-outline-primary">
+                                        <i class="fas fa-list me-2"></i>
+                                        Voir toutes les annonces
+                                    </a>
+                                    
+                                    {% if status_code == 403 %}
+                                        <a href="{{ path('app_login') }}" class="btn btn-success">
+                                            <i class="fas fa-sign-in-alt me-2"></i>
+                                            Se connecter
+                                        </a>
+                                        
+                                        <a href="{{ path('app_register') }}" class="btn btn-outline-primary">
+                                            <i class="fas fa-user-plus me-2"></i>
+                                            Créer un compte
+                                        </a>
+                                    {% else %}
+                                        <a href="{{ path('app_contact') }}" class="btn btn-outline-secondary">
+                                            <i class="fas fa-envelope me-2"></i>
+                                            Nous contacter
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="error-help">
+                {% if status_code == 404 %}
+                    <div class="alert alert-info">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Besoin d'aide ?
+                        </h6>
+                        <p class="mb-0">
+                            Si vous pensez qu'il s'agit d'une erreur, n'hésitez pas à 
+                            <a href="{{ path('app_contact') }}" class="alert-link">nous contacter</a> 
+                            en précisant l'URL que vous essayiez d'atteindre.
+                        </p>
+                    </div>
+                {% elseif status_code == 403 %}
+                    <div class="alert alert-warning">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Pourquoi cet accès est-il refusé ?
+                        </h6>
+                        <p class="mb-0">
+                            Cette page nécessite une authentification ou des permissions spéciales. 
+                            Si vous pensez qu'il s'agit d'une erreur, 
+                            <a href="{{ path('app_contact') }}" class="alert-link">contactez-nous</a>.
+                        </p>
+                    </div>
+                {% else %}
+                    <div class="alert alert-danger">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Que s'est-il passé ?
+                        </h6>
+                        <p class="mb-0">
+                            Une erreur technique s'est produite sur nos serveurs. 
+                            Si le problème persiste, 
+                            <a href="{{ path('app_contact') }}" class="alert-link">contactez-nous</a> 
+                            en décrivant ce que vous faisiez au moment de l'erreur.
+                        </p>
+                    </div>
+                {% endif %}
+            </section>
+
+            {% if status_code != 404 and status_code != 403 %}
+                <section class="error-tips">
+                    <div class="alert alert-info">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-lightbulb me-2"></i>
+                            Conseils pour résoudre le problème
+                        </h6>
+                        <ul class="text-start mb-0">
+                            <li>Rafraîchissez la page</li>
+                            <li>Vérifiez votre connexion internet</li>
+                            <li>Essayez d'accéder à la page d'accueil</li>
+                            <li>Si le problème persiste, revenez plus tard</li>
+                        </ul>
+                    </div>
+                </section>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
